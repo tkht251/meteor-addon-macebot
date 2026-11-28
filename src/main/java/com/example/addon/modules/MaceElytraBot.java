@@ -22,7 +22,7 @@ import net.minecraft.util.math.Vec3d;
 import java.util.Set;
 
 public class MaceElytraBot extends Module {
-    private enum State { GLIDE, SWAP, SMASH, RISE }
+    private enum State { CLIMB, DIVE, SWAP, SMASH, RISE }
 
     private final SettingGroup sg = settings.getDefaultGroup();
 
@@ -30,14 +30,20 @@ public class MaceElytraBot extends Module {
         .name("entities").description("Cac loai entity ma bot se danh.")
         .defaultValue(EntityType.PLAYER).build());
     private final Setting<Double> diveHeight = sg.add(new DoubleSetting.Builder()
-        .name("dive-height").description("Do cao can dat truoc khi lao xuong.")
-        .defaultValue(25).min(10).sliderMax(60).build());
+        .name("dive-height").description("Cao hon muc tieu bao nhieu block thi bat dau lao xuong.")
+        .defaultValue(30).min(15).sliderMax(80).build());
+    private final Setting<Double> climbPitch = sg.add(new DoubleSetting.Builder()
+        .name("climb-pitch").description("Goc nguoc len troi khi leo cao.")
+        .defaultValue(55).min(20).sliderMax(80).build());
     private final Setting<Double> swapHeight = sg.add(new DoubleSetting.Builder()
         .name("swap-height").description("Cach muc tieu bao nhieu block thi doi giap.")
         .defaultValue(9).min(4).sliderMax(20).build());
     private final Setting<Double> swapRange = sg.add(new DoubleSetting.Builder()
         .name("swap-range").description("Khoang cach ngang toi da khi doi giap.")
         .defaultValue(7).min(3).sliderMax(15).build());
+    private final Setting<Double> attackRange = sg.add(new DoubleSetting.Builder()
+        .name("attack-range").description("Khoang cach danh.")
+        .defaultValue(3).min(2).sliderMax(6).build());
     private final Setting<Double> targetRange = sg.add(new DoubleSetting.Builder()
         .name("target-range").description("Tam tim muc tieu.")
         .defaultValue(64).min(16).sliderMax(128).build());
@@ -45,7 +51,7 @@ public class MaceElytraBot extends Module {
         .name("predict-ticks").description("Du doan vi tri muc tieu.")
         .defaultValue(3).min(0).sliderMax(8).build());
     private final Setting<Boolean> useFirework = sg.add(new BoolSetting.Builder()
-        .name("use-firework").description("Dung firework de cat canh.")
+        .name("use-firework").description("Dung firework de cat canh va leo cao.")
         .defaultValue(true).build());
     private final Setting<Boolean> pingComp = sg.add(new BoolSetting.Builder()
         .name("ping-compensation").description("Bu ping.")
@@ -54,20 +60,22 @@ public class MaceElytraBot extends Module {
     private State state;
     private Entity target;
     private Vec3d prevPos, curPos;
-    private int prevSlot = -1, cooldown;
+    private int prevSlot = -1, cooldown, fwCooldown;
+    private float climbYaw;
 
     public MaceElytraBot() {
         super(Categories.Combat, "mace-elytra-bot",
-            "Elytra dive, doi giap, mace smash, wind burst, lap lai den khi muc tieu chet.");
+            "Leo cao, lao xuong, doi giap, mace smash, wind burst, lap lai den khi muc tieu chet.");
     }
 
     @Override
     public void onActivate() {
-        state = State.GLIDE; cooldown = 0; target = null;
+        state = State.CLIMB; cooldown = 0; fwCooldown = 0; target = null;
         if (mc.player == null || mc.world == null) { toggle(); return; }
         target = findTarget();
         if (target == null) { error("Khong co muc tieu."); toggle(); return; }
         curPos = prevPos = posOf(target);
+        climbYaw = mc.player.getYaw();
     }
 
     @Override
@@ -87,20 +95,23 @@ public class MaceElytraBot extends Module {
             return;
         }
         prevPos = curPos; curPos = posOf(target);
+        if (fwCooldown > 0) fwCooldown--;
         if (cooldown > 0) { cooldown--; return; }
 
         switch (state) {
-            case GLIDE -> glide(p);
+            case CLIMB -> climb(p);
+            case DIVE -> dive(p);
             case SWAP -> swapToArmor(p);
             case SMASH -> smash(p);
             case RISE -> rise(p);
         }
     }
 
-    private void glide(ClientPlayerEntity p) {
+    // 1) Leo cao: nguoc len troi, khong nhin muc tieu
+    private void climb(ClientPlayerEntity p) {
         if (!p.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
             int e = hotbarOf(p, Items.ELYTRA);
-            if (e == -1) return;
+            if (e == -1) { error("Thieu elytra trong hotbar."); toggle(); return; }
             equipChest(e);
             cooldown = ticks(2);
             return;
@@ -112,45 +123,61 @@ public class MaceElytraBot extends Module {
             return;
         }
 
-        double alt = p.getY() - target.getY();
-        double h = horizontal(p, target);
-
-        if (alt < diveHeight.get() && h > swapRange.get()) {
-            aimAt(p, posOf(target).add(0, diveHeight.get() + 10, 0));
-            if (p.getVelocity().length() < 1.0) firework(p);
-        } else {
-            aimAt(p, predict());
+        if (p.getY() - target.getY() >= diveHeight.get()) {
+            // du cao: doi sang mace ngay bay gio de cooldown kip hoi truoc luc danh
+            int mace = hotbarOf(p, Items.MACE);
+            if (mace == -1) { error("Thieu mace trong hotbar."); toggle(); return; }
+            selectSlot(p, mace);
+            state = State.DIVE;
+            return;
         }
-        if (alt <= swapHeight.get() && alt > 2 && h <= swapRange.get()) state = State.SWAP;
+
+        p.setYaw(climbYaw);
+        p.setPitch(-climbPitch.get().floatValue());
+        if (p.getVelocity().length() < 1.2) firework(p);
     }
 
+    // 2) Lao xuong: luc nay moi aim muc tieu
+    private void dive(ClientPlayerEntity p) {
+        if (p.isOnGround() || !p.isGliding()) { state = State.CLIMB; return; }
+        aimAt(p, predict());
+
+        double alt = p.getY() - target.getY();
+        double h = horizontal(p, target);
+        if (alt <= swapHeight.get() && h <= swapRange.get()) state = State.SWAP;
+        else if (alt < 2) state = State.CLIMB;   // bay lo, leo lai
+    }
+
+    // 3) Doi giap nguc (khong doi o, mace da duoc cam san)
     private void swapToArmor(ClientPlayerEntity p) {
-        int chest = hotbarChestplate(p), mace = hotbarOf(p, Items.MACE);
-        if (chest == -1 || mace == -1) { error("Thieu giap nguc hoac mace trong hotbar."); toggle(); return; }
+        int chest = hotbarChestplate(p);
+        if (chest == -1) { error("Thieu giap nguc trong hotbar."); toggle(); return; }
         equipChest(chest);
-        selectSlot(p, mace);
         state = State.SMASH;
         cooldown = ticks(1);
     }
 
+    // 4) Danh bang mace
     private void smash(ClientPlayerEntity p) {
         aimAt(p, predict());
-        boolean ready = p.getAttackCooldownProgress(0.5f) >= 0.95f;
-        if (ready && p.distanceTo(target) <= 3.0 && p.fallDistance > 1.5f) {
-                        mc.interactionManager.attackEntity(p, target);
+        boolean ready = p.getAttackCooldownProgress(0.5f) >= 0.9f;
+        if (ready && p.distanceTo(target) <= attackRange.get() && p.fallDistance > 1.5f) {
+            mc.interactionManager.attackEntity(p, target);
             p.swingHand(Hand.MAIN_HAND);
             state = State.RISE;
             cooldown = ticks(2);
         } else if (p.isOnGround()) {
-            state = State.GLIDE;
+            state = State.CLIMB;
         }
     }
 
+    // 5) Wind Burst hat len, cho gan dinh roi doi lai elytra
     private void rise(ClientPlayerEntity p) {
         if (p.getVelocity().y > 0.1 && !p.isOnGround()) return;
         int e = hotbarOf(p, Items.ELYTRA);
         if (e != -1) equipChest(e);
-        state = State.GLIDE;
+        climbYaw = p.getYaw();
+        state = State.CLIMB;
         cooldown = ticks(2);
     }
 
@@ -185,11 +212,12 @@ public class MaceElytraBot extends Module {
     }
 
     private void firework(ClientPlayerEntity p) {
-        if (!useFirework.get()) return;
+        if (!useFirework.get() || fwCooldown > 0) return;
         int f = hotbarOf(p, Items.FIREWORK_ROCKET);
         if (f == -1) return;
         selectSlot(p, f);
         mc.interactionManager.interactItem(p, Hand.MAIN_HAND);
+        fwCooldown = 15;
     }
 
     private void selectSlot(ClientPlayerEntity p, int slot) {
