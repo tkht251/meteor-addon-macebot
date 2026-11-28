@@ -8,8 +8,8 @@ import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -19,13 +19,16 @@ import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.Comparator;
+import java.util.Set;
 
 public class MaceElytraBot extends Module {
     private enum State { GLIDE, SWAP, SMASH, RISE }
 
     private final SettingGroup sg = settings.getDefaultGroup();
 
+    private final Setting<Set<EntityType<?>>> entities = sg.add(new EntityTypeListSetting.Builder()
+        .name("entities").description("Cac loai entity ma bot se danh.")
+        .defaultValue(EntityType.PLAYER).build());
     private final Setting<Double> diveHeight = sg.add(new DoubleSetting.Builder()
         .name("dive-height").description("Do cao can dat truoc khi lao xuong.")
         .defaultValue(25).min(10).sliderMax(60).build());
@@ -49,7 +52,7 @@ public class MaceElytraBot extends Module {
         .defaultValue(true).build());
 
     private State state;
-    private PlayerEntity target;
+    private Entity target;
     private Vec3d prevPos, curPos;
     private int prevSlot = -1, cooldown;
 
@@ -62,9 +65,7 @@ public class MaceElytraBot extends Module {
     public void onActivate() {
         state = State.GLIDE; cooldown = 0; target = null;
         if (mc.player == null || mc.world == null) { toggle(); return; }
-        target = mc.world.getPlayers().stream()
-            .filter(e -> e != mc.player && e.isAlive() && mc.player.distanceTo(e) < targetRange.get())
-            .min(Comparator.comparingDouble(mc.player::distanceTo)).orElse(null);
+        target = findTarget();
         if (target == null) { error("Khong co muc tieu."); toggle(); return; }
         curPos = prevPos = posOf(target);
     }
@@ -136,7 +137,7 @@ public class MaceElytraBot extends Module {
         aimAt(p, predict());
         boolean ready = p.getAttackCooldownProgress(0.5f) >= 0.95f;
         if (ready && p.distanceTo(target) <= 3.0 && p.fallDistance > 1.5f) {
-            mc.interactionManager.attackEntity(p, target);
+                        mc.interactionManager.attackEntity(p, target);
             p.swingHand(Hand.MAIN_HAND);
             state = State.RISE;
             cooldown = ticks(2);
@@ -196,7 +197,19 @@ public class MaceElytraBot extends Module {
         p.getInventory().setSelectedSlot(slot);
     }
 
-        private Vec3d posOf(Entity e) {
+    private Entity findTarget() {
+        Entity best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Entity e : mc.world.getEntities()) {
+            if (e == mc.player || !e.isAlive()) continue;
+            if (!entities.get().contains(e.getType())) continue;
+            double d = mc.player.distanceTo(e);
+            if (d < targetRange.get() && d < bestDist) { best = e; bestDist = d; }
+        }
+        return best;
+    }
+
+    private Vec3d posOf(Entity e) {
         return new Vec3d(e.getX(), e.getY(), e.getZ());
     }
 
@@ -211,4 +224,4 @@ public class MaceElytraBot extends Module {
         p.setYaw((float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90f);
         p.setPitch((float) -Math.toDegrees(Math.atan2(d.y, flat)));
     }
-            }
+}
