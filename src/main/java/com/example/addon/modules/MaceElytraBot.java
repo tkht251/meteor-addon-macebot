@@ -66,7 +66,7 @@ public class MaceElytraBot extends Module {
             .filter(e -> e != mc.player && e.isAlive() && mc.player.distanceTo(e) < targetRange.get())
             .min(Comparator.comparingDouble(mc.player::distanceTo)).orElse(null);
         if (target == null) { error("Khong co muc tieu."); toggle(); return; }
-        curPos = prevPos = target.getPos();
+        curPos = prevPos = posOf(target);
     }
 
     @Override
@@ -85,7 +85,7 @@ public class MaceElytraBot extends Module {
             toggle();
             return;
         }
-        prevPos = curPos; curPos = target.getPos();
+        prevPos = curPos; curPos = posOf(target);
         if (cooldown > 0) { cooldown--; return; }
 
         switch (state) {
@@ -115,7 +115,7 @@ public class MaceElytraBot extends Module {
         double h = horizontal(p, target);
 
         if (alt < diveHeight.get() && h > swapRange.get()) {
-            aimAt(p, target.getPos().add(0, diveHeight.get() + 10, 0));
+            aimAt(p, posOf(target).add(0, diveHeight.get() + 10, 0));
             if (p.getVelocity().length() < 1.0) firework(p);
         } else {
             aimAt(p, predict());
@@ -196,6 +196,10 @@ public class MaceElytraBot extends Module {
         p.getInventory().setSelectedSlot(slot);
     }
 
+        private Vec3d posOf(Entity e) {
+        return new Vec3d(e.getX(), e.getY(), e.getZ());
+    }
+
     private double horizontal(Entity a, Entity b) {
         double dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
         return Math.sqrt(dx * dx + dz * dz);
@@ -207,4 +211,4 @@ public class MaceElytraBot extends Module {
         p.setYaw((float) Math.toDegrees(Math.atan2(d.z, d.x)) - 90f);
         p.setPitch((float) -Math.toDegrees(Math.atan2(d.y, flat)));
     }
-        }
+            }
