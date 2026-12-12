@@ -1,5 +1,6 @@
 package com.example.addon;
 
+import com.example.addon.modules.AutoVault;
 import com.example.addon.commands.CommandExample;
 import com.example.addon.hud.HudExample;
 import com.example.addon.modules.AutoCombat;
