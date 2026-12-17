@@ -302,5 +302,5 @@ public class DuelBot extends Module {
         mc.options.leftKey.setPressed(false);
         mc.options.rightKey.setPressed(false);
         mc.options.sprintKey.setPressed(false);
-    }
+    }    
 }
