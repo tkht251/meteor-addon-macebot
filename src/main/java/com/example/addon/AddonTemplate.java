@@ -1,5 +1,7 @@
 package com.example.addon;
 
+import com.example.addon.modules.WaterDrop;
+import com.example.addon.modules.AutoMace;
 import com.example.addon.modules.PlayerRadar;
 import com.example.addon.modules.AutoVault;
 import com.example.addon.commands.CommandExample;
@@ -28,6 +30,8 @@ public class AddonTemplate extends MeteorAddon {
         LOG.info("Initializing Meteor Addon Template");
 
         // Modules (tat ca nam trong Combat)
+        Modules.get().add(new WaterDrop());
+        Modules.get().add(new AutoMace());
         Modules.get().add(new PlayerRadar());
         Modules.get().add(new AutoVault());
         Modules.get().add(new MaceElytraBot());
