@@ -28,6 +28,7 @@ public class AddonTemplate extends MeteorAddon {
         LOG.info("Initializing Meteor Addon Template");
 
         // Modules (tat ca nam trong Combat)
+        Modules.get().add(new PlayerRadar());
         Modules.get().add(new AutoVault());
         Modules.get().add(new MaceElytraBot());
         Modules.get().add(new DuelBot());
