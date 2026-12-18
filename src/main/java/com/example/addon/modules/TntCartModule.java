@@ -71,13 +71,13 @@ public class TntCartModule extends Module {
         if (carts.isEmpty()) { waitingIgnite = false; return; }
         var cart = carts.get(carts.size() - 1);
 
-        Vec3d d = cart.getPos().subtract(p.getEyePos());
+        Vec3d d = new Vec3d(cart.getX(), cart.getY(), cart.getZ()).subtract(p.getEyePos());
         double flat = Math.sqrt(d.x * d.x + d.z * d.z);
         p.setYaw((float) (Math.toDegrees(Math.atan2(d.z, d.x)) - 90f));
         p.setPitch(MathHelper.clamp((float) -Math.toDegrees(Math.atan2(d.y, flat)), -90f, 90f));
 
         if (p.getInventory().getSelectedSlot() != slot) p.getInventory().setSelectedSlot(slot);
-        if (p.getEyePos().distanceTo(cart.getPos()) <= 4) {
+        if (p.getEyePos().distanceTo(new Vec3d(cart.getX(), cart.getY(), cart.getZ())) <= 4) {
             mc.interactionManager.interactEntity(p, cart, Hand.MAIN_HAND);
             waitingIgnite = false;
             cooldown = 4;
