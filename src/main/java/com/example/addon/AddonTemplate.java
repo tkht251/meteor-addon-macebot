@@ -1,5 +1,6 @@
 package com.example.addon;
 
+import com.example.addon.modules.*;
 import meteordevelopment.meteorclient.systems.modules.Categories;
 import com.example.addon.commands.CommandExample;
 import com.example.addon.hud.HudExample;
@@ -45,6 +46,20 @@ public class AddonTemplate extends MeteorAddon {
         Modules.get().add(new BaseFinder());
         Modules.get().add(new TntCartModule());
         Modules.get().add(new SmpModule());
+        Modules.get().add(new KillAura());
+        Modules.get().add(new AutoCrystal());
+        Modules.get().add(new Surround());
+        Modules.get().add(new AutoTotem());
+        Modules.get().add(new Velocity());
+        Modules.get().add(new PacketKickFix());
+        Modules.get().add(new AntiPacketKick());
+        Modules.get().add(new ServerCrasher());
+        Modules.get().add(new DupeHelper());
+        Modules.get().add(new TntCart());
+        Modules.get().add(new BaseFinder());
+        Modules.get().add(new AutoFarm());
+        Modules.get().add(new AutoEat());
+        Modules.get().add(new AutoReconnect());
 
         // Commands
         Commands.add(new CommandExample());
