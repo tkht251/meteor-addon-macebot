@@ -1,5 +1,6 @@
 package com.example.addon;
 
+import meteordevelopment.meteorclient.systems.modules.Categories;
 import com.example.addon.commands.CommandExample;
 import com.example.addon.hud.HudExample;
 import com.example.addon.modules.AutoCombat;
@@ -23,7 +24,8 @@ import org.slf4j.Logger;
 
 public class AddonTemplate extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
-
+    
+    public static final Category CATEGORY = Categories.Combat;
     public static final Category TOOLS_CATEGORY = new Category("PvP Tools");
     public static final HudGroup HUD_GROUP = new HudGroup("Example");
 
