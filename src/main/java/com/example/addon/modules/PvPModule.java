@@ -77,7 +77,7 @@ public class PvPModule extends Module {
 
         for (var e : mc.world.getEntitiesByClass(EndCrystalEntity.class,
                 p.getBoundingBox().expand(range.get() + 2), c -> c.getBlockPos().equals(base.up()))) {
-            lookAt(p, e.getPos().add(0, 0.5, 0), () -> {
+            lookAt(p, new Vec3d(e.getX(), e.getY(), e.getZ()).add(0, 0.5, 0), () -> {
                 mc.interactionManager.attackEntity(p, e);
                 p.swingHand(Hand.MAIN_HAND);
             });
