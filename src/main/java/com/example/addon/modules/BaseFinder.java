@@ -59,7 +59,8 @@ public class BaseFinder extends Module {
             if (!mc.world.isChunkLoaded(chunk.x, chunk.z)) continue;
 
             int bx = localCol % 16, bz = localCol / 16;
-            for (int y = mc.world.getBottomY(); y < mc.world.getTopY(); y++) {
+            int topY = mc.world.getBottomY() + mc.world.getHeight();
+            for (int y = mc.world.getBottomY(); y < topY; y++) {
                 BlockPos pos = new BlockPos(chunk.getStartX() + bx, y, chunk.getStartZ() + bz);
                 var state = mc.world.getBlockState(pos);
                 if (logChests.get() && state.isOf(Blocks.CHEST)) addFound("Chest", pos);
