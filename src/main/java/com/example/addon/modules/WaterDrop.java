@@ -1,8 +1,8 @@
 package com.example.addon.modules;
 
+import com.example.addon.AddonTemplate;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
-import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -41,7 +41,7 @@ public class WaterDrop extends Module {
     private int prevSlot = -1, timer, cooldown, warn;
 
     public WaterDrop() {
-        super(Categories.Combat, "water-drop",
+        super(AddonTemplate.TOOLS_CATEGORY, "water-drop",
             "Dang roi tu cao thi tu do nuoc xuong chan roi muc lai (MLG), chi dung thao tac nguoi choi.");
     }
 
@@ -146,7 +146,6 @@ public class WaterDrop extends Module {
             && !p.isClimbing();
     }
 
-    // Khoang cach tu chan toi mat dat ben duoi. -1 neu khong co dat hoac da co nuoc san.
     private double groundDistance(ClientPlayerEntity p) {
         Vec3d from = new Vec3d(p.getX(), p.getY(), p.getZ());
         Vec3d to = from.add(0, -20, 0);
@@ -174,4 +173,4 @@ public class WaterDrop extends Module {
             mc.player.getInventory().setSelectedSlot(prevSlot);
         prevSlot = -1;
     }
-              }
+}
