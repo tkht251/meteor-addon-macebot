@@ -6,6 +6,7 @@ import com.example.addon.modules.AutoCombat;
 import com.example.addon.modules.AutoMace;
 import com.example.addon.modules.AutoVault;
 import com.example.addon.modules.BaseFinder;
+import com.example.addon.modules.PlayerRadar;
 import com.example.addon.modules.DuelBot;
 import com.example.addon.modules.MaceElytraBot;
 import com.example.addon.modules.PvPModule;
@@ -40,6 +41,7 @@ public class AddonTemplate extends MeteorAddon {
         Modules.get().add(new AutoCombat());
         Modules.get().add(new AutoVault());
         Modules.get().add(new AutoMace());
+        Modules.get().add(new PlayerRadar());
         Modules.get().add(new WaterDrop());
 
         // Modules rieng trong cot "PvP Tools"
