@@ -4,7 +4,6 @@ import com.example.addon.commands.CommandExample;
 import com.example.addon.hud.HudExample;
 import com.example.addon.modules.AutoCombat;
 import com.example.addon.modules.AutoMace;
-import com.example.addon.modules.AutoVault;
 import com.example.addon.modules.BaseFinder;
 import com.example.addon.modules.PlayerRadar;
 import com.example.addon.modules.DuelBot;
@@ -35,16 +34,13 @@ public class AddonTemplate extends MeteorAddon {
     public void onInitialize() {
         LOG.info("Initializing Meteor Addon Template");
 
-        // Modules trong Combat
+        // Modules rieng trong cot "PvP Tools"
         Modules.get().add(new MaceElytraBot());
         Modules.get().add(new DuelBot());
         Modules.get().add(new AutoCombat());
-        Modules.get().add(new AutoVault());
         Modules.get().add(new AutoMace());
         Modules.get().add(new PlayerRadar());
         Modules.get().add(new WaterDrop());
-
-        // Modules rieng trong cot "PvP Tools"
         Modules.get().add(new PvPModule());
         Modules.get().add(new BaseFinder());
         Modules.get().add(new TntCartModule());
