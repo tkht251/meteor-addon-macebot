@@ -262,7 +262,41 @@ public class DuelBot extends Module {
             handledPearls.add(e.getId());
             Entity owner = ((EnderPearlEntity) e).getOwner();
             if (owner == target) {
-                pearlLanding = simulateLanding(e.getPos(), e.getVelocity());
+                
+private void checkIncomingPearl(ClientPlayerEntity p) {
+    if (pearlCooldown > 0) return;
+    if (target == null) return;
+    if (p.distanceTo(target) < pearlMinDistance.get()) return;
+
+    Box box = target.getBoundingBox().expand(3);
+
+    for (EnderPearlEntity e : mc.world.getEntitiesByClass(
+        EnderPearlEntity.class,
+        box,
+        pearl -> !handledPearls.contains(pearl.getId())
+    )) {
+        handledPearls.add(e.getId());
+
+        Entity owner = e.getOwner();
+
+        if (owner == target) {
+            Vec3d pearlPos = new Vec3d(
+                e.getX(),
+                e.getY(),
+                e.getZ()
+            );
+
+            pearlLanding = simulateLanding(
+                pearlPos,
+                e.getVelocity()
+            );
+
+            chasingPearl = true;
+            info("Phat hien pearl cua muc tieu, dang duoi theo...");
+            return;
+        }
+    }
+}
                 chasingPearl = true;
                 info("Phat hien pearl cua muc tieu, dang duoi theo...");
                 return;
