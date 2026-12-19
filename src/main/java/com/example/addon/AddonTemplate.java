@@ -2,7 +2,16 @@ package com.example.addon;
 
 import com.example.addon.commands.CommandExample;
 import com.example.addon.hud.HudExample;
-import com.example.addon.modules.*;
+import com.example.addon.modules.AutoCombat;
+import com.example.addon.modules.AutoMace;
+import com.example.addon.modules.AutoVault;
+import com.example.addon.modules.BaseFinder;
+import com.example.addon.modules.DuelBot;
+import com.example.addon.modules.MaceElytraBot;
+import com.example.addon.modules.PvPModule;
+import com.example.addon.modules.SmpModule;
+import com.example.addon.modules.TntCartModule;
+import com.example.addon.modules.WaterDrop;
 import com.mojang.logging.LogUtils;
 import meteordevelopment.meteorclient.addons.GithubRepo;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
@@ -31,25 +40,13 @@ public class AddonTemplate extends MeteorAddon {
         Modules.get().add(new AutoCombat());
         Modules.get().add(new AutoVault());
         Modules.get().add(new AutoMace());
+        Modules.get().add(new WaterDrop());
 
-        // Modules trong "PvP Tools" / các module khác (đã bỏ dòng BaseFinder bị trùng)
+        // Modules rieng trong cot "PvP Tools"
         Modules.get().add(new PvPModule());
         Modules.get().add(new BaseFinder());
         Modules.get().add(new TntCartModule());
         Modules.get().add(new SmpModule());
-        Modules.get().add(new KillAura());
-        Modules.get().add(new AutoCrystal());
-        Modules.get().add(new Surround());
-        Modules.get().add(new AutoTotem());
-        Modules.get().add(new Velocity());
-        Modules.get().add(new PacketKickFix());
-        Modules.get().add(new AntiPacketKick());
-        Modules.get().add(new ServerCrasher());
-        Modules.get().add(new DupeHelper());
-        Modules.get().add(new TntCart());
-        Modules.get().add(new AutoFarm());
-        Modules.get().add(new AutoEat());
-        Modules.get().add(new AutoReconnect());
 
         // Commands
         Commands.add(new CommandExample());
