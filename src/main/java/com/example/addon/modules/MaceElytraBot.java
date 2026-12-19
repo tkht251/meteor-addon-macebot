@@ -1,9 +1,9 @@
 package com.example.addon.modules;
 
+import com.example.addon.AddonTemplate;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.friends.Friends;
-import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -33,7 +33,6 @@ public class MaceElytraBot extends Module {
     private final SettingGroup sgAim = settings.createGroup("Aim");
     private final SettingGroup sgFilter = settings.createGroup("Filter");
 
-    // ---- General ----
     private final Setting<Set<EntityType<?>>> entities = sg.add(new EntityTypeListSetting.Builder()
         .name("entities").description("Cac loai entity ma bot se danh.")
         .defaultValue(EntityType.PLAYER).build());
@@ -62,7 +61,6 @@ public class MaceElytraBot extends Module {
         .name("ping-compensation").description("Bu ping.")
         .defaultValue(true).build());
 
-    // ---- Aim ----
     private final Setting<Boolean> predict = sgAim.add(new BoolSetting.Builder()
         .name("predict").description("Du doan vi tri muc tieu theo huong di chuyen.")
         .defaultValue(true).build());
@@ -73,25 +71,19 @@ public class MaceElytraBot extends Module {
         .name("smoothing").description("Nho = xoay cham va muot, 1 = xoay het goc moi tick.")
         .defaultValue(0.5).min(0.1).max(1).sliderMax(1).build());
 
-    // ---- Filter ----
     private final Setting<List<String>> blacklist = sgFilter.add(new StringListSetting.Builder()
-        .name("blacklist").description("Ten nguoi choi se KHONG bi danh (khong phan biet hoa thuong).")
+        .name("blacklist").description("Ten nguoi choi se KHONG bi danh.")
         .defaultValue(new ArrayList<>()).build());
     private final Setting<Boolean> ignoreInvisible = sgFilter.add(new BoolSetting.Builder()
-        .name("ignore-invisible").description("Bo qua nguoi choi dang invisible.")
-        .defaultValue(true).build());
+        .name("ignore-invisible").defaultValue(true).build());
     private final Setting<Boolean> ignoreFriends = sgFilter.add(new BoolSetting.Builder()
-        .name("ignore-friends").description("Khong danh ban be trong Meteor.")
-        .defaultValue(true).build());
+        .name("ignore-friends").defaultValue(true).build());
     private final Setting<Boolean> ignoreCreative = sgFilter.add(new BoolSetting.Builder()
-        .name("ignore-creative").description("Bo qua nguoi choi creative va spectator.")
-        .defaultValue(true).build());
+        .name("ignore-creative").defaultValue(true).build());
     private final Setting<Boolean> ignoreBots = sgFilter.add(new BoolSetting.Builder()
-        .name("ignore-bots").description("Bo qua 'nguoi choi' khong co trong danh sach tab.")
-        .defaultValue(true).build());
+        .name("ignore-bots").defaultValue(true).build());
     private final Setting<Boolean> ignoreTeam = sgFilter.add(new BoolSetting.Builder()
-        .name("ignore-teammates").description("Khong danh dong doi cung team.")
-        .defaultValue(true).build());
+        .name("ignore-teammates").defaultValue(true).build());
 
     private State state;
     private Entity target;
@@ -100,8 +92,8 @@ public class MaceElytraBot extends Module {
     private boolean jumpPulse;
 
     public MaceElytraBot() {
-        super(Categories.Combat, "mace-elytra-bot",
-            "Leo cao, lao xuong + phao hoa, doi giap, mace smash, wind burst, lap lai den khi muc tieu chet. Chi dung thao tac nguoi choi.");
+        super(AddonTemplate.TOOLS_CATEGORY, "mace-elytra-bot",
+            "Leo cao, lao xuong + phao hoa, doi giap, mace smash, wind burst, lap lai. Chi dung thao tac nguoi choi.");
     }
 
     @Override
@@ -132,15 +124,10 @@ public class MaceElytraBot extends Module {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.world == null || mc.interactionManager == null) return;
 
-        // nha phim nhay sau mot tick
         if (jumpPulse) { mc.options.jumpKey.setPressed(false); jumpPulse = false; }
         if (mc.currentScreen != null) return;
 
-        if (target == null || !target.isAlive() || target.isRemoved()) {
-            info("Muc tieu da chet / mat.");
-            toggle();
-            return;
-        }
+        if (target == null || !target.isAlive() || target.isRemoved()) { info("Muc tieu da chet / mat."); toggle(); return; }
         if (target instanceof PlayerEntity tp && !playerAllowed(p, tp)) {
             info("Muc tieu khong con hop le (invisible / blacklist). Dung.");
             toggle();
@@ -165,7 +152,6 @@ public class MaceElytraBot extends Module {
         }
     }
 
-    // ========== 1) Mo elytra: nhay, roi, nhan nhay lan nua giua khong ==========
     private void open(ClientPlayerEntity p) {
         if (!p.getEquippedStack(EquipmentSlot.CHEST).isOf(Items.ELYTRA)) {
             int e = hotbarOf(p, Items.ELYTRA);
@@ -181,7 +167,6 @@ public class MaceElytraBot extends Module {
         if (stateTicks > 80) go(State.OPEN);
     }
 
-    // ========== 2) Leo cao: ngoc len troi + phao hoa ==========
     private void climb(ClientPlayerEntity p) {
         if (!p.isGliding()) { go(State.OPEN); return; }
         if (p.getY() - target.getY() >= diveHeight.get()) { go(State.DIVE); return; }
@@ -191,7 +176,6 @@ public class MaceElytraBot extends Module {
         if (p.getVelocity().length() < 1.2) firework(p);
     }
 
-    // ========== 3) Lao xuong: aim hitbox + phao hoa, den gan thi doi giap ==========
     private void dive(ClientPlayerEntity p) {
         if (p.isOnGround() || !p.isGliding()) { go(State.OPEN); return; }
 
@@ -215,7 +199,6 @@ public class MaceElytraBot extends Module {
         }
     }
 
-    // ========== 4) Danh bang mace ==========
     private void smash(ClientPlayerEntity p) {
         Vec3d aim = predictPoint(p);
         boolean facing = rotateToward(p, aim);
@@ -231,7 +214,6 @@ public class MaceElytraBot extends Module {
         }
     }
 
-    // ========== 5) Wind Burst hat len: doi lai elytra, ap dung luon ==========
     private void rise(ClientPlayerEntity p) {
         boolean apex = p.getVelocity().y <= 0.15 && !p.isOnGround();
         if (!apex && stateTicks < 40) return;
@@ -241,7 +223,6 @@ public class MaceElytraBot extends Module {
         cooldown = ticks(2);
     }
 
-    // ---------- aim ----------
     private Vec3d predictPoint(ClientPlayerEntity p) {
         Vec3d eye = p.getEyePos();
         Box b = target.getBoundingBox();
@@ -265,7 +246,6 @@ public class MaceElytraBot extends Module {
         return pred;
     }
 
-    // Xoay camera that, muot dan. Tra ve true neu da nhin gan dung huong.
     private boolean rotateToward(ClientPlayerEntity p, Vec3d pos) {
         Vec3d d = pos.subtract(p.getEyePos());
         double flat = Math.sqrt(d.x * d.x + d.z * d.z);
@@ -300,13 +280,8 @@ public class MaceElytraBot extends Module {
         return eye.distanceTo(new Vec3d(x, y, z));
     }
 
-    // ---------- thao tac nguoi choi ----------
-    private void pulseJump() {
-        mc.options.jumpKey.setPressed(true);
-        jumpPulse = true;
-    }
+    private void pulseJump() { mc.options.jumpKey.setPressed(true); jumpPulse = true; }
 
-    // Phao hoa ban bang tay trai de mace van o tay chinh (khong mat cooldown)
     private boolean firework(ClientPlayerEntity p) {
         if (!useFirework.get() || fwCooldown > 0) return false;
         if (!p.getOffHandStack().isOf(Items.FIREWORK_ROCKET)) {
@@ -325,9 +300,7 @@ public class MaceElytraBot extends Module {
         return true;
     }
 
-    private void equipChest(int hotbarSlot) {
-        mc.interactionManager.clickSlot(0, 6, hotbarSlot, SlotActionType.SWAP, mc.player);
-    }
+    private void equipChest(int hotbarSlot) { mc.interactionManager.clickSlot(0, 6, hotbarSlot, SlotActionType.SWAP, mc.player); }
 
     private int hotbarOf(ClientPlayerEntity p, Item item) {
         for (int i = 0; i < 9; i++) if (p.getInventory().getStack(i).isOf(item)) return i;
@@ -347,9 +320,7 @@ public class MaceElytraBot extends Module {
         return -1;
     }
 
-    // ---------- tien ich ----------
     private void go(State s) { state = s; stateTicks = 0; fwUsed = 0; }
-
     private void fail(String msg) { error(msg); toggle(); }
 
     private int ping() {
