@@ -1,9 +1,9 @@
 package com.example.addon.modules;
 
+import com.example.addon.AddonTemplate;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.friends.Friends;
-import meteordevelopment.meteorclient.systems.modules.Categories;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -62,11 +62,10 @@ public class AutoMace extends Module {
         .name("ignore-teammates").defaultValue(true).build());
 
     private int prevSlot = -1, windCooldown, restoreTimer;
-    // trang thai ném wind charge: tranh nem lien tuc khi dung gan dich
     private boolean waitingAirborne;
 
     public AutoMace() {
-        super(Categories.Combat, "auto-mace",
+        super(AddonTemplate.TOOLS_CATEGORY, "auto-mace",
             "Dang roi tu cao xuong thi tu doi sang mace va danh de ra smash attack. Camera that, khong packet.");
     }
 
@@ -84,7 +83,6 @@ public class AutoMace extends Module {
         if (windCooldown > 0) windCooldown--;
         if (restoreTimer > 0 && --restoreTimer == 0) restoreSlot();
 
-        // dang cho xac nhan da bay len: khong lam gi khac cho den khi roi mat dat
         if (waitingAirborne) {
             if (!p.isOnGround()) waitingAirborne = false;
             else return;
@@ -128,7 +126,6 @@ public class AutoMace extends Module {
         }
     }
 
-    // Xoay camera that, muot dan. Tra ve true khi da nhin du gan huong muc tieu.
     private boolean rotate(ClientPlayerEntity p, float wantYaw, float wantPitch) {
         float dy = MathHelper.wrapDegrees(wantYaw - p.getYaw());
         float dp = wantPitch - p.getPitch();
@@ -151,8 +148,8 @@ public class AutoMace extends Module {
         p.getInventory().setSelectedSlot(wind);
         mc.interactionManager.interactItem(p, Hand.MAIN_HAND);
 
-        windCooldown = 40;     // cho lau hon truoc khi cho phep nem lan tiep
-        waitingAirborne = true; // khong lam gi nua cho den khi xac nhan roi mat dat
+        windCooldown = 40;
+        waitingAirborne = true;
     }
 
     private Vec3d nearestOnBox(Box b, Vec3d eye) {
