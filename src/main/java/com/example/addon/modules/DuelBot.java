@@ -533,7 +533,7 @@ public class DuelBot extends Module {
         for (Entity e : mc.world.getEntitiesByClass(EnderPearlEntity.class, box, en -> !handledPearls.contains(en.getId()))) {
             handledPearls.add(e.getId());
             if (((EnderPearlEntity) e).getOwner() == target) {
-                pearlLanding = simulateLanding(e.getPos(), e.getVelocity());
+                pearlLanding = simulateLanding(new Vec3d(e.getX(), e.getY(), e.getZ()), e.getVelocity());
                 chasingPearl = true;
                 return;
             }
